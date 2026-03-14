@@ -1,0 +1,7 @@
+posts/
+audio/
+.venv/
+.enzyme/
+__pycache__/
+*.pyc
+.enzyme-embeddings/
