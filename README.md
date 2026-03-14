@@ -1,16 +1,37 @@
 # substack-to-enzyme
 
-Scrape any Substack author's posts and podcasts into markdown, then explore them with [Enzyme](https://github.com/joshpham/enzyme).
+Scrape any Substack author's posts and podcasts into markdown, then explore them with [Enzyme](https://enzyme.garden).
 
 Enzyme turns a folder of markdown into something you can have a conversation with. It finds the themes you keep returning to, the tensions between your ideas, the patterns you haven't noticed — not through keyword search, but by understanding what your writing is *about*.
 
-## Setup
+## Install as a Claude Code skill
+
+```bash
+/plugin add jshph/substack-to-enzyme
+/plugin install substack-to-enzyme
+```
+
+Then invoke with `/substack-to-enzyme <username>` from any Claude Code session. The skill handles setup, scraping, transcription, and Enzyme exploration end-to-end.
+
+## Standalone usage
+
+### Prerequisites
+
+```bash
+# uv for Python environment management
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Enzyme for exploration
+curl -fsSL enzyme.garden/install.sh | bash
+```
+
+### Setup
 
 ```bash
 uv venv && uv pip install -r requirements.txt
 ```
 
-## 1. Scrape posts
+### 1. Scrape posts
 
 Pull every post from a Substack author into `posts/` as markdown with YAML frontmatter.
 
@@ -25,12 +46,12 @@ Pull every post from a Substack author into `posts/` as markdown with YAML front
 
 The scraper uses Substack's public API — no auth needed. Each post becomes a markdown file like `2025-05-04-my-post-slug.md` with frontmatter containing title, date, subtitle, publication, and podcast metadata.
 
-### Finding the right identifier
+#### Finding the right identifier
 
 - **Username**: from `substack.com/@username` — the scraper auto-discovers all their publications
 - **Subdomain**: from `myblog.substack.com` — use this if you know the exact publication
 
-## 2. Transcribe podcasts
+### 2. Transcribe podcasts
 
 If any posts have embedded podcast audio (Substack-hosted), transcribe them with Whisper.
 
@@ -64,9 +85,7 @@ Transcripts land in `posts/` alongside the written posts, with timestamps:
 
 Audio files are cached in `audio/` so re-runs skip the download.
 
-## 3. Explore with Enzyme
-
-Initialize Enzyme and index everything:
+### 3. Explore with Enzyme
 
 ```bash
 enzyme init
@@ -76,7 +95,7 @@ enzyme refresh --full
 Then explore:
 
 ```bash
-# See what's trending in the vault
+# See what entities and catalysts have formed
 enzyme petri
 
 # Search by concept, not keyword
@@ -90,28 +109,19 @@ Enzyme doesn't grep for keywords. It generates *catalysts* — questions that pr
 
 This means you can find things like:
 - Themes an author keeps circling without naming
-- Contradictions between their stated positions and their actual concerns
+- Contradictions between their stated positions and actual concerns
 - The emotional register underneath analytical writing
-- Connections between posts that were written years apart
-
-### Example: what this looks like in practice
-
-After scraping a Substack with ~30 posts spanning personal essays, tech analysis, and interview transcripts, Enzyme surfaced:
-
-> The through-line hiding in plain sight: the interview series and the personal essays are asking the same question. The interviews were curating perspectives — each guest's worldview, served in sequence. The personal essays made it explicit: "the power of perception — how one person's way of seeing the world can profoundly shape another's experience."
-
-It also caught a two-year gap between publication eras and identified that the analytical voice didn't evolve into the personal voice — it broke, and something else grew in its place. That kind of structural observation is invisible to keyword search.
+- Connections between posts written years apart
 
 ## Project structure
 
 ```
 .
+├── .claude-plugin/    # Plugin manifest
+├── skills/            # Claude Code skill definition
 ├── scrape.py          # Scrape posts into markdown
 ├── transcribe.py      # Transcribe podcast audio with Whisper
-├── requirements.txt   # Python dependencies
-├── posts/             # Output markdown (gitignored)
-├── audio/             # Cached podcast audio (gitignored)
-└── .enzyme/           # Enzyme index (gitignored)
+└── requirements.txt   # Python dependencies
 ```
 
-Content directories (`posts/`, `audio/`, `.enzyme/`) are gitignored — the repo is just the tools.
+Content directories (`posts/`, `audio/`, `.enzyme/`) are created at runtime and gitignored — the repo is just the tools.

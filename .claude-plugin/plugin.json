@@ -1,0 +1,13 @@
+{
+  "name": "substack-to-enzyme",
+  "description": "Scrape any Substack author's posts and podcasts into markdown, then explore with Enzyme.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Joshua Pham"
+  },
+  "homepage": "https://github.com/jshph/substack-to-enzyme",
+  "repository": "https://github.com/jshph/substack-to-enzyme",
+  "license": "MIT",
+  "keywords": ["substack", "scraper", "transcription", "whisper", "enzyme", "semantic-search"],
+  "skills": "./skills/"
+}
